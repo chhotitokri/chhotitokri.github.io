@@ -9,7 +9,6 @@ import {TradeEnquirySection} from '../components/TradeEnquirySection';
 import {JournalArticle} from '../data/journal';
 
 interface HomePageProps {
-  lang: 'en' | 'fr';
   onExploreProducts: () => void;
   onExploreStory: () => void;
   onSelectProduct: (id: string) => void;
@@ -18,7 +17,6 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
-  lang,
   onExploreProducts,
   onExploreStory,
   onSelectProduct,
@@ -26,16 +24,12 @@ export const HomePage: React.FC<HomePageProps> = ({
   onReadArticle,
 }) => (
   <>
-    <HeroSection onExploreProducts={onExploreProducts} onExploreStory={onExploreStory} lang={lang} />
-    <PhilosophySection lang={lang} />
-    <CuratedProvisionsSection
-      onSelectProduct={onSelectProduct}
-      onRequestTrade={onOpenEnquiry}
-      lang={lang}
-    />
-    <OurStorySection onReadMore={onExploreStory} lang={lang} />
-    <ProvenanceProtocolSection lang={lang} />
-    <JournalSection onReadArticle={onReadArticle} lang={lang} />
-    <TradeEnquirySection onOpenModal={onOpenEnquiry} lang={lang} />
+    <HeroSection onExploreProducts={onExploreProducts} onExploreStory={onExploreStory} />
+    <PhilosophySection />
+    <CuratedProvisionsSection onSelectProduct={onSelectProduct} onRequestTrade={onOpenEnquiry} />
+    <OurStorySection onReadMore={onExploreStory} />
+    <ProvenanceProtocolSection />
+    <JournalSection onReadArticle={onReadArticle} />
+    <TradeEnquirySection onOpenModal={onOpenEnquiry} />
   </>
 );

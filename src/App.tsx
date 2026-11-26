@@ -9,6 +9,7 @@ import {EnquiryModal} from './components/EnquiryModal';
 import {SeoHead} from './seo/SeoHead';
 import {getViewFromPath, paths} from './seo/routes';
 import {useAppNavigation} from './hooks/useAppNavigation';
+import {useI18n} from './i18n/I18nProvider';
 import {HomePage} from './pages/HomePage';
 import {AboutPage} from './pages/AboutPage';
 import {SourcingPage} from './pages/SourcingPage';
@@ -20,12 +21,10 @@ import {JournalArticle} from './data/journal';
 import {trackEvent} from './analytics/gtag';
 
 function ProductRoute({
-  lang,
   onSelectProduct,
   onOpenEnquiry,
   onBack,
 }: {
-  lang: 'en' | 'fr';
   onSelectProduct: (id: string) => void;
   onOpenEnquiry: () => void;
   onBack: () => void;
@@ -41,17 +40,16 @@ function ProductRoute({
       onBack={onBack}
       onSelectProduct={onSelectProduct}
       onOpenEnquiry={onOpenEnquiry}
-      lang={lang}
     />
   );
 }
 
 export default function App() {
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
-  const [lang, setLang] = useState<'en' | 'fr'>('en');
   const location = useLocation();
   const currentView = getViewFromPath(location.pathname);
   const {handleNavigate, handleSelectProduct, openJournalArticle} = useAppNavigation();
+  const {t} = useI18n();
 
   const openEnquiry = () => {
     setIsEnquiryModalOpen(true);
@@ -66,104 +64,82 @@ export default function App() {
     <>
       <SeoHead />
       <div className="min-h-screen bg-[#F8F5EC] text-[#1B241E] flex flex-col font-sans selection:bg-[#B88A3B]/20 selection:text-[#00351E]">
-      <Navbar
-        currentView={currentView}
-        onNavigate={handleNavigate}
-        onOpenEnquiry={openEnquiry}
-        lang={lang}
-        setLang={setLang}
-      />
+        <Navbar
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          onOpenEnquiry={openEnquiry}
+        />
 
-      <main className="flex-1 w-full flex flex-col">
-        <Routes>
-          <Route
-            path={paths.home}
-            element={
-              <HomePage
-                lang={lang}
-                onExploreProducts={() => handleNavigate('catalogue')}
-                onExploreStory={() => handleNavigate('story')}
-                onSelectProduct={handleSelectProduct}
-                onOpenEnquiry={openEnquiry}
-                onReadArticle={handleReadArticle}
-              />
-            }
-          />
-          <Route
-            path={paths.products}
-            element={
-              <CataloguePage
-                onBack={() => handleNavigate('home')}
-                onSelectProduct={handleSelectProduct}
-                onOpenEnquiry={openEnquiry}
-                lang={lang}
-              />
-            }
-          />
-          <Route
-            path="/products/:productId"
-            element={
-              <ProductRoute
-                lang={lang}
-                onSelectProduct={handleSelectProduct}
-                onOpenEnquiry={openEnquiry}
-                onBack={() => handleNavigate('catalogue')}
-              />
-            }
-          />
-          <Route path={paths.about} element={<AboutPage lang={lang} />} />
-          <Route path={paths.sourcing} element={<SourcingPage lang={lang} />} />
-          <Route
-            path={paths.journal}
-            element={<JournalIndexPage lang={lang} onReadArticle={handleReadArticle} />}
-          />
-          <Route path="/journal/:articleId" element={<JournalArticlePage lang={lang} />} />
-          <Route
-            path={paths.contact}
-            element={<ContactPage lang={lang} onOpenEnquiry={openEnquiry} />}
-          />
-          <Route
-            path={paths.privacy}
-            element={
-              <LegalPage title={lang === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy'} lang={lang}>
-                <p>
-                  This page describes how Chhoti Tokri may collect and use information from visitors to chhotitokri.com.
-                  Final legal text will be published after business and legal review.
-                </p>
-              </LegalPage>
-            }
-          />
-          <Route
-            path={paths.terms}
-            element={
-              <LegalPage
-                title={lang === 'fr' ? 'Conditions générales' : 'Terms and Conditions'}
-                lang={lang}
-              >
-                <p>
-                  This page will set out the terms for using chhotitokri.com as a brand information and enquiry site.
-                  Final legal text will be published after business and legal review.
-                </p>
-              </LegalPage>
-            }
-          />
-          <Route path="*" element={<Navigate to={paths.home} replace />} />
-        </Routes>
-      </main>
+        <main className="flex-1 w-full flex flex-col">
+          <Routes>
+            <Route
+              path={paths.home}
+              element={
+                <HomePage
+                  onExploreProducts={() => handleNavigate('catalogue')}
+                  onExploreStory={() => handleNavigate('story')}
+                  onSelectProduct={handleSelectProduct}
+                  onOpenEnquiry={openEnquiry}
+                  onReadArticle={handleReadArticle}
+                />
+              }
+            />
+            <Route
+              path={paths.products}
+              element={
+                <CataloguePage
+                  onBack={() => handleNavigate('home')}
+                  onSelectProduct={handleSelectProduct}
+                  onOpenEnquiry={openEnquiry}
+                />
+              }
+            />
+            <Route
+              path="/products/:productId"
+              element={
+                <ProductRoute
+                  onSelectProduct={handleSelectProduct}
+                  onOpenEnquiry={openEnquiry}
+                  onBack={() => handleNavigate('catalogue')}
+                />
+              }
+            />
+            <Route path={paths.about} element={<AboutPage />} />
+            <Route path={paths.sourcing} element={<SourcingPage />} />
+            <Route
+              path={paths.journal}
+              element={<JournalIndexPage onReadArticle={handleReadArticle} />}
+            />
+            <Route path="/journal/:articleId" element={<JournalArticlePage />} />
+            <Route path={paths.contact} element={<ContactPage onOpenEnquiry={openEnquiry} />} />
+            <Route
+              path={paths.privacy}
+              element={
+                <LegalPage title={t('legal.privacyTitle')}>
+                  <p>{t('legal.privacyBody')}</p>
+                </LegalPage>
+              }
+            />
+            <Route
+              path={paths.terms}
+              element={
+                <LegalPage title={t('legal.termsTitle')}>
+                  <p>{t('legal.termsBody')}</p>
+                </LegalPage>
+              }
+            />
+            <Route path="*" element={<Navigate to={paths.home} replace />} />
+          </Routes>
+        </main>
 
-      <Footer onNavigate={handleNavigate} onOpenEnquiry={openEnquiry} lang={lang} />
-      <BottomNav
-        currentView={currentView}
-        onNavigate={handleNavigate}
-        onOpenEnquiry={openEnquiry}
-        lang={lang}
-      />
+        <Footer onNavigate={handleNavigate} onOpenEnquiry={openEnquiry} />
+        <BottomNav
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          onOpenEnquiry={openEnquiry}
+        />
 
-      <EnquiryModal
-        isOpen={isEnquiryModalOpen}
-        onClose={() => setIsEnquiryModalOpen(false)}
-        lang={lang}
-      />
+        <EnquiryModal isOpen={isEnquiryModalOpen} onClose={() => setIsEnquiryModalOpen(false)} />
       </div>
     </>
   );

@@ -2,23 +2,27 @@ import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, Package, Store } from 'lucide-react';
 import { PROVISIONS, Provision, buildCatalogueCategories } from '../data/provisions';
 import { assetUrl } from '../lib/assets';
+import { useI18n } from '../i18n/I18nProvider';
+import { getProvisionForLocale } from '../i18n/resolveProvision';
 
 interface CataloguePageProps {
   onBack: () => void;
   onSelectProduct: (id: string) => void;
   onOpenEnquiry: () => void;
-  lang: 'en' | 'fr';
 }
 
 export const CataloguePage: React.FC<CataloguePageProps> = ({
   onBack,
   onSelectProduct,
   onOpenEnquiry,
-  lang,
 }) => {
+  const { locale, t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const categories = buildCatalogueCategories(lang);
+  const categories = buildCatalogueCategories(
+    (cat) => t(`categories.${cat}`),
+    t('catalogue.allProducts'),
+  );
 
   const filteredProvisions = activeCategory === 'all'
     ? PROVISIONS
@@ -35,10 +39,10 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
               className="hover:text-[#174D32] transition-colors cursor-pointer flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{lang === 'fr' ? 'Accueil' : 'Home'}</span>
+              <span>{t('common.home')}</span>
             </button>
             <span className="text-[#B88A3B] opacity-60">/</span>
-            <span className="text-[#174D32] font-semibold">{lang === 'fr' ? 'Nos Produits' : 'Our Products'}</span>
+            <span className="text-[#174D32] font-semibold">{t('common.ourProducts')}</span>
           </nav>
           <div className="flex items-center gap-3 text-[#B88A3B]">
             <span>VOL. IV</span>
@@ -57,17 +61,13 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
             <div className="lg:col-span-8 flex flex-col gap-2">
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#B88A3B] font-semibold">
                 <span className="w-6 h-px bg-[#B88A3B]"></span>
-                {lang === 'fr'
-                  ? 'Denrées Choisies pour Tables et Cuisines d’Auteurs'
-                  : 'Curated Provisions for Discerning Kitchens & Purveyors'}
+                {t('catalogue.introTag')}
               </div>
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#00351E] tracking-tight leading-tight">
-                {lang === 'fr' ? 'Nos Produits' : 'Our Products'}
+                {t('catalogue.title')}
               </h1>
               <p className="text-base sm:text-lg text-[#4A554E] max-w-2xl leading-relaxed mt-2">
-                {lang === 'fr'
-                  ? 'Découvrez une sélection exigeante de denrées indiennes, inspirée par les traditions culinaires régionales et façonnée pour le bien-manger.'
-                  : 'Discover a considered selection of Indian food products, inspired by regional culinary traditions and chosen with care.'}
+                {t('catalogue.introBody')}
               </p>
             </div>
 
@@ -75,13 +75,11 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
               <div className="bg-[#FFFFFF] p-5 rounded-xl border border-[#EADFC9] shadow-xs max-w-sm w-full">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs uppercase tracking-widest text-[#B88A3B] font-semibold">
-                    Curatorial Scope
+                    {t('catalogue.curatorialScope')}
                   </span>
                   <span className="material-symbols-outlined text-[#B88A3B] text-[18px]">spa</span>
                 </div>
-                <p className="text-xs text-[#4A554E] leading-relaxed">
-                  Strictly preserved single-origin cultivars, traditional milling, and sun-concentrated botanical harvests for discerning culinary partners.
-                </p>
+                <p className="text-xs text-[#4A554E] leading-relaxed">{t('catalogue.curatorialBlurb')}</p>
               </div>
             </div>
           </div>
@@ -113,7 +111,7 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
 
             <div className="hidden md:flex items-center gap-2 text-xs text-[#7E5707] uppercase tracking-widest font-semibold shrink-0">
               <span className="inline-block w-2 h-2 rounded-full bg-[#B88A3B]"></span>
-              Selected Harvests
+              {t('catalogue.selectedHarvests')}
             </div>
           </div>
         </div>
@@ -123,7 +121,9 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
       <section className="w-full py-12 lg:py-16 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredProvisions.map((item) => (
+            {filteredProvisions.map((raw) => {
+              const item = getProvisionForLocale(raw, locale);
+              return (
               <article
                 key={item.id}
                 className="bg-[#FFFFFF] rounded-xl border border-[#EADFC9] overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col group"
@@ -152,17 +152,13 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                 <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                   <div className="flex flex-col gap-1.5">
                     <span className="text-[11px] tracking-widest uppercase text-[#B88A3B] font-semibold">
-                      {lang === 'fr' && item.frenchTerroirRegion
-                        ? item.frenchTerroirRegion
-                        : item.terroirRegion}
+                      {item.terroirRegion}
                     </span>
                     <h2 className="font-serif text-2xl text-[#00351E] tracking-tight group-hover:text-[#B88A3B] transition-colors font-bold">
-                      {lang === 'fr' && item.frenchName ? item.frenchName : item.name}
+                      {item.name}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed line-clamp-3">
-                      {lang === 'fr' && item.frenchShortDescription
-                        ? item.frenchShortDescription
-                        : item.shortDescription}
+                      {item.shortDescription}
                     </p>
                   </div>
 
@@ -174,13 +170,14 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                       onClick={() => onSelectProduct(item.id)}
                       className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-[#174D32] font-semibold group-hover:text-[#B88A3B] transition-colors cursor-pointer"
                     >
-                      <span>{lang === 'fr' ? 'Découvrir' : 'Discover Product'}</span>
+                      <span>{t('common.discoverProduct')}</span>
                       <ArrowRight className="w-4 h-4 text-[#B88A3B] group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
                 </div>
               </article>
-            ))}
+            );
+            })}
 
             {/* 6th Card: Trade & Bulk Inquiries Dossier */}
             <article className="flex flex-col bg-[#EADFC9]/40 border border-[#EADFC9] p-6 rounded-xl justify-between shadow-xs">
@@ -192,24 +189,22 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                   <BookOpen className="w-5 h-5 text-[#B88A3B]" />
                 </div>
                 <h3 className="font-serif text-2xl text-[#00351E] font-bold tracking-tight">
-                  Trade & Bulk Inquiries
+                  {t('catalogue.tradeTitle')}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed">
-                  Evaluations for specialty grocers, culinary directors, and retail partners seeking authentic regional Indian provisions.
-                </p>
+                <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed">{t('catalogue.tradeBody')}</p>
 
                 <div className="pt-2 flex flex-col gap-2.5 text-xs text-[#1B241E]">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#174D32] shrink-0" />
-                    <span>Custom retail carton & food service packaging</span>
+                    <span>{t('catalogue.tradeBullet1')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#174D32] shrink-0" />
-                    <span>Traceable harvest certificates & lab analysis</span>
+                    <span>{t('catalogue.tradeBullet2')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#174D32] shrink-0" />
-                    <span>Direct farmgate coordination across {PROVISIONS.length} terroirs</span>
+                    <span>{t('catalogue.tradeBullet3', {count: PROVISIONS.length})}</span>
                   </div>
                 </div>
               </div>
@@ -219,7 +214,7 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                   onClick={onOpenEnquiry}
                   className="w-full inline-flex items-center justify-center py-3 px-4 bg-[#174D32] text-[#F8F5EC] text-xs uppercase tracking-widest font-semibold rounded-lg hover:bg-[#00351E] transition-all cursor-pointer shadow-sm"
                 >
-                  Request Trade Catalogue
+                  {t('catalogue.requestCatalogue')}
                 </button>
               </div>
             </article>
@@ -233,13 +228,13 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
           <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-8 border border-[#EADFC9] shadow-xs">
             <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#B88A3B] font-semibold mb-2">
               <Package className="w-4 h-4" />
-              <span>Commercial Protocol</span>
+              <span>{t('catalogue.commercialProtocol')}</span>
             </div>
             <h2 className="font-serif text-xl sm:text-2xl text-[#00351E] font-bold mb-2">
-              Bespoke Packaging & Bulk Wholesale Specifications
+              {t('catalogue.commercialTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed max-w-3xl">
-              Custom pack sizes, private label dossiers, and scheduled pallet logistics across the EU, UK, and worldwide are supported through our New Delhi and Paris trade desks.
+              {t('catalogue.commercialBody')}
             </p>
           </div>
         </div>

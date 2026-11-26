@@ -1,41 +1,35 @@
-import React, { useState } from 'react';
-import { Menu, X, ArrowRight, Globe } from 'lucide-react';
+import React, {useState} from 'react';
+import {Menu, X, ArrowRight, Globe} from 'lucide-react';
+import {ENABLED_LANGUAGES, type AppLocale} from '../i18n/languages';
+import {useI18n} from '../i18n/I18nProvider';
 
 interface NavbarProps {
   currentView: string;
   onNavigate: (view: string, productId?: string) => void;
   onOpenEnquiry: () => void;
-  lang: 'en' | 'fr';
-  setLang: (lang: 'en' | 'fr') => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  currentView,
-  onNavigate,
-  onOpenEnquiry,
-  lang,
-  setLang
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({currentView, onNavigate, onOpenEnquiry}) => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const {locale, setLocale, t} = useI18n();
 
   const navLinks = [
-    { id: 'home', label: lang === 'fr' ? 'Accueil' : 'Home' },
-    { id: 'catalogue', label: lang === 'fr' ? 'Nos Produits' : 'Our Products' },
-    { id: 'story', label: lang === 'fr' ? 'Notre Histoire' : 'Our Story' },
-    { id: 'provenance', label: lang === 'fr' ? 'Sourcing & Terroir' : 'Sourcing & Quality' },
-    { id: 'journal', label: lang === 'fr' ? 'Journal' : 'Journal' },
-    { id: 'contact', label: lang === 'fr' ? 'Contact' : 'Contact' },
+    {id: 'home', label: t('nav.home')},
+    {id: 'catalogue', label: t('nav.products')},
+    {id: 'story', label: t('nav.story')},
+    {id: 'provenance', label: t('nav.sourcing')},
+    {id: 'journal', label: t('nav.journal')},
+    {id: 'contact', label: t('nav.contact')},
   ];
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#F8F5EC]/95 backdrop-blur-md border-b border-[#EADFC9]/80 transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
-          {/* Brand Logo Wordmark */}
           <button
             onClick={() => {
               onNavigate('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({top: 0, behavior: 'smooth'});
             }}
             className="flex items-center gap-3 shrink-0 py-2 text-left group cursor-pointer focus:outline-none"
           >
@@ -47,13 +41,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Chhoti Tokri
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#B88A3B]">
-                {lang === 'fr' ? 'Atelier Botanique' : 'Archival Terroir'}
+                {t('nav.tagline')}
               </span>
             </div>
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-7 text-[13px] uppercase tracking-[0.16em] font-medium text-[#1B241E]">
+          <nav
+            className="hidden lg:flex items-center space-x-7 text-[13px] uppercase tracking-[0.16em] font-medium text-[#1B241E]"
+            aria-label="Main"
+          >
             {navLinks.map((link) => {
               const isActive = currentView === link.id;
               return (
@@ -61,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={link.id}
                   onClick={() => {
                     onNavigate(link.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({top: 0, behavior: 'smooth'});
                   }}
                   className={`transition-colors cursor-pointer py-1 ${
                     isActive
@@ -75,42 +71,45 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Utility Actions: Language & B2B Button */}
           <div className="flex items-center gap-3 sm:gap-4">
-            {/* Language Switcher */}
-            <div className="flex items-center bg-[#F4EFE6] border border-[#E8E1D3] px-2.5 py-1 rounded-full text-[11px] font-medium tracking-wider text-[#4A554E]">
-              <button
-                onClick={() => setLang('en')}
-                className={`cursor-pointer px-1 transition-colors ${
-                  lang === 'en' ? 'text-[#174D32] font-bold' : 'hover:text-[#174D32]'
-                }`}
-              >
-                EN
-              </button>
-              <span className="mx-1 text-[#E8E1D3]">|</span>
-              <button
-                onClick={() => setLang('fr')}
-                className={`cursor-pointer px-1 transition-colors ${
-                  lang === 'fr' ? 'text-[#174D32] font-bold' : 'hover:text-[#174D32]'
-                }`}
-              >
-                FR
-              </button>
+            <div
+              className="flex items-center bg-[#F4EFE6] border border-[#E8E1D3] px-2 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#4A554E]"
+              role="group"
+              aria-label={t('nav.languageLabel')}
+            >
+              <Globe className="w-3.5 h-3.5 text-[#B88A3B] mx-1 hidden sm:block" aria-hidden />
+              {ENABLED_LANGUAGES.map((lang, index) => {
+                const isActive = locale === lang.code;
+                return (
+                  <React.Fragment key={lang.code}>
+                    {index > 0 && <span className="mx-0.5 text-[#E8E1D3]" aria-hidden>|</span>}
+                    <button
+                      type="button"
+                      onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
+                      aria-current={isActive ? 'true' : undefined}
+                      aria-label={lang.englishLabel}
+                      className={`cursor-pointer px-1.5 py-0.5 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#174D32]/40 ${
+                        isActive ? 'text-[#174D32] font-bold' : 'hover:text-[#174D32]'
+                      }`}
+                    >
+                      {lang.nativeLabel}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
             </div>
 
-            {/* Business Enquiries CTA */}
             <button
               onClick={onOpenEnquiry}
               className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 bg-[#174D32] hover:bg-[#00351E] text-[#F8F5EC] text-[11px] sm:text-[12px] uppercase tracking-[0.14em] font-semibold rounded transition-all shadow-sm cursor-pointer group"
             >
-              <span>{lang === 'fr' ? 'Partenariats' : 'Business Enquiries'}</span>
+              <span>{t('nav.businessEnquiries')}</span>
               <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-0.5 transition-transform text-[#B88A3B]" />
             </button>
 
-            {/* Mobile Hamburger Menu Toggle */}
             <button
               onClick={() => setMobileDrawerOpen(true)}
-              aria-label="Open Navigation Menu"
+              aria-label={t('common.openMenu')}
               className="lg:hidden p-2 text-[#174D32] hover:text-[#B88A3B] transition-colors cursor-pointer"
             >
               <Menu className="w-6 h-6" />
@@ -119,7 +118,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile Editorial Drawer */}
       <div
         className={`fixed inset-0 z-50 bg-[#1B241E]/50 backdrop-blur-sm transition-opacity duration-300 ${
           mobileDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
@@ -143,6 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={() => setMobileDrawerOpen(false)}
                 className="p-1 text-[#4A554E] hover:text-[#174D32] cursor-pointer"
+                aria-label={t('common.close')}
               >
                 <X className="w-6 h-6" />
               </button>
@@ -150,11 +149,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="mt-4 mb-2">
               <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#B88A3B]">
-                Folio Navigation
+                {t('nav.folioNavigation')}
               </span>
             </div>
 
-            <nav className="flex flex-col space-y-2">
+            <nav className="flex flex-col space-y-2" aria-label="Mobile">
               {navLinks.map((link) => {
                 const isActive = currentView === link.id;
                 return (
@@ -163,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => {
                       onNavigate(link.id);
                       setMobileDrawerOpen(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      window.scrollTo({top: 0, behavior: 'smooth'});
                     }}
                     className={`flex items-center py-2.5 text-left font-serif text-lg transition-colors cursor-pointer ${
                       isActive
@@ -179,8 +178,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <div className="flex flex-col gap-3 pt-6 border-t border-[#EADFC9]">
+            <div
+              className="flex items-center justify-center gap-2 text-[#4A554E] text-xs"
+              role="group"
+              aria-label={t('nav.selectLanguage')}
+            >
+              {ENABLED_LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
+                  className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${
+                    locale === lang.code
+                      ? 'border-[#174D32] text-[#174D32] bg-[#174D32]/5'
+                      : 'border-[#EADFC9] hover:border-[#174D32]'
+                  }`}
+                >
+                  {lang.nativeLabel}
+                </button>
+              ))}
+            </div>
             <div className="flex items-center justify-between text-[#4A554E] text-xs">
-              <span className="tracking-wider uppercase text-[10px]">Curatorial Edition</span>
+              <span className="tracking-wider uppercase text-[10px]">{t('nav.curatorialEdition')}</span>
               <span className="text-[#B88A3B] font-semibold">2025 / 2026</span>
             </div>
             <button
@@ -190,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="w-full h-11 flex items-center justify-center bg-[#174D32] text-[#F8F5EC] text-xs uppercase tracking-[0.14em] font-semibold rounded hover:bg-[#00351E] transition-colors cursor-pointer"
             >
-              {lang === 'fr' ? 'Demander un Dossier' : 'Business Enquiries'}
+              {t('nav.requestDossier')}
             </button>
           </div>
         </div>

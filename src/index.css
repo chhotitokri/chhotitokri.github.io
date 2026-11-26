@@ -45,6 +45,15 @@
     background-color: #F8F5EC;
     overflow-x: hidden;
   }
+
+  html[lang='hi-IN'] body {
+    font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.65;
+  }
+
+  html[lang='hi-IN'] .font-serif {
+    font-family: 'Noto Sans Devanagari', 'Playfair Display', Georgia, serif;
+  }
 }
 
 .sr-only {

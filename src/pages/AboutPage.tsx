@@ -1,15 +1,15 @@
 import React from 'react';
 import {PhilosophySection} from '../components/PhilosophySection';
 import {OurStorySection} from '../components/OurStorySection';
+import {useI18n} from '../i18n/I18nProvider';
 
-interface AboutPageProps {
-  lang: 'en' | 'fr';
-}
-
-export const AboutPage: React.FC<AboutPageProps> = ({lang}) => (
-  <div className="pt-20">
-    <h1 className="sr-only">{lang === 'fr' ? 'Notre histoire' : 'Our Story'}</h1>
-    <OurStorySection lang={lang} />
-    <PhilosophySection lang={lang} />
-  </div>
-);
+export const AboutPage: React.FC = () => {
+  const {t} = useI18n();
+  return (
+    <div className="pt-20">
+      <h1 className="sr-only">{t('story.title')}</h1>
+      <OurStorySection />
+      <PhilosophySection />
+    </div>
+  );
+};

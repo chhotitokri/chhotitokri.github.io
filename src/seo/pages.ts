@@ -1,5 +1,10 @@
 import {JOURNAL_ARTICLES} from '../data/journal';
 import {PROVISIONS} from '../data/provisions';
+import type {AppLocale} from '../i18n/languages';
+import {DEFAULT_LOCALE, URL_LANG_PARAM} from '../i18n/languages';
+import {getJournalArticleForLocale} from '../i18n/resolveJournal';
+import {getProvisionForLocale} from '../i18n/resolveProvision';
+import {translate} from '../i18n/translate';
 import {SITE_NAME, SITE_URL} from './site';
 import {paths} from './routes';
 
@@ -17,80 +22,48 @@ function clampDescription(text: string, max = 160): string {
   return `${plain.slice(0, max - 1).trim()}…`;
 }
 
-const HOME_SEO: PageSeo = {
-  title: 'Chhoti Tokri – Discover Quality Indian Foods',
-  description: clampDescription(
-    'Discover thoughtfully sourced Indian food products at Chhoti Tokri. Explore traditional grains, honey, spices and more.'
-  ),
-  canonical: `${SITE_URL}${paths.home}`,
-  ogType: 'website',
+function localizedCanonical(pathname: string, locale: AppLocale): string {
+  const base = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  if (locale === DEFAULT_LOCALE) return base;
+  const separator = base.includes('?') ? '&' : '?';
+  return `${base}${separator}${URL_LANG_PARAM}=${locale}`;
+}
+
+const STATIC_SEO_KEYS: Record<string, {titleKey: string; descriptionKey: string}> = {
+  [paths.home]: {titleKey: 'seo.homeTitle', descriptionKey: 'seo.homeDescription'},
+  [paths.products]: {titleKey: 'seo.productsTitle', descriptionKey: 'seo.productsDescription'},
+  [paths.about]: {titleKey: 'seo.aboutTitle', descriptionKey: 'seo.aboutDescription'},
+  [paths.sourcing]: {titleKey: 'seo.sourcingTitle', descriptionKey: 'seo.sourcingDescription'},
+  [paths.journal]: {titleKey: 'seo.journalTitle', descriptionKey: 'seo.journalDescription'},
+  [paths.contact]: {titleKey: 'seo.contactTitle', descriptionKey: 'seo.contactDescription'},
+  [paths.privacy]: {titleKey: 'seo.privacyTitle', descriptionKey: 'seo.privacyDescription'},
+  [paths.terms]: {titleKey: 'seo.termsTitle', descriptionKey: 'seo.termsDescription'},
 };
 
-const STATIC_PAGES: Record<string, PageSeo> = {
-  [paths.products]: {
-    title: 'Our Products | Chhoti Tokri',
-    description: clampDescription(
-      'Explore Chhoti Tokri’s curated Indian provisions: heirloom rice, mustard oil, forest honey, turmeric, and dehydrated fruits.'
-    ),
-    canonical: `${SITE_URL}${paths.products}`,
-  },
-  [paths.about]: {
-    title: 'Our Story | Chhoti Tokri',
-    description: clampDescription(
-      'Learn how Chhoti Tokri celebrates Indian culinary heritage, ancestral terroirs, and mindful provisioning.'
-    ),
-    canonical: `${SITE_URL}${paths.about}`,
-  },
-  [paths.sourcing]: {
-    title: 'Our Sourcing & Quality | Chhoti Tokri',
-    description: clampDescription(
-      'See how Chhoti Tokri approaches origin traceability, seasonal harvesting, and gentle preservation across India.'
-    ),
-    canonical: `${SITE_URL}${paths.sourcing}`,
-  },
-  [paths.journal]: {
-    title: 'The Tokri Journal | Chhoti Tokri',
-    description: clampDescription(
-      'Read editorial notes on Indian foodways, rare harvests, and everyday nourishment from Chhoti Tokri.'
-    ),
-    canonical: `${SITE_URL}${paths.journal}`,
-  },
-  [paths.contact]: {
-    title: 'Contact & Trade Enquiries | Chhoti Tokri',
-    description: clampDescription(
-      'Contact Chhoti Tokri for product information, wholesale dossiers, and partnership enquiries.'
-    ),
-    canonical: `${SITE_URL}${paths.contact}`,
-  },
-  [paths.privacy]: {
-    title: 'Privacy Policy | Chhoti Tokri',
-    description: 'Privacy policy for visitors to chhotitokri.com. Business legal review pending.',
-    canonical: `${SITE_URL}${paths.privacy}`,
-  },
-  [paths.terms]: {
-    title: 'Terms and Conditions | Chhoti Tokri',
-    description: 'Terms and conditions for use of chhotitokri.com. Business legal review pending.',
-    canonical: `${SITE_URL}${paths.terms}`,
-  },
-};
-
-export function getPageSeo(pathname: string): PageSeo {
+export function getPageSeo(pathname: string, locale: AppLocale = DEFAULT_LOCALE): PageSeo {
   const normalized = pathname.replace(/\/$/, '') || '/';
 
-  if (normalized in STATIC_PAGES) {
-    return STATIC_PAGES[normalized];
+  if (normalized in STATIC_SEO_KEYS) {
+    const keys = STATIC_SEO_KEYS[normalized];
+    return {
+      title: translate(locale, keys.titleKey),
+      description: clampDescription(translate(locale, keys.descriptionKey)),
+      canonical: localizedCanonical(normalized, locale),
+      ogType: 'website',
+    };
   }
 
   const productMatch = normalized.match(/^\/products\/([^/]+)$/);
   if (productMatch) {
-    const product = PROVISIONS.find((p) => p.id === productMatch[1]);
-    if (product) {
+    const raw = PROVISIONS.find((p) => p.id === productMatch[1]);
+    if (raw) {
+      const product = getProvisionForLocale(raw, locale);
       return {
         title: product.seoTitle ?? `${product.name} | ${SITE_NAME}`,
         description: clampDescription(
           product.seoDescription ?? product.shortDescription,
         ),
-        canonical: `${SITE_URL}${paths.product(product.id)}`,
+        canonical: localizedCanonical(paths.product(product.id), locale),
         ogType: 'product',
       };
     }
@@ -98,16 +71,36 @@ export function getPageSeo(pathname: string): PageSeo {
 
   const journalMatch = normalized.match(/^\/journal\/([^/]+)$/);
   if (journalMatch) {
-    const article = JOURNAL_ARTICLES.find((a) => a.id === journalMatch[1]);
-    if (article) {
+    const raw = JOURNAL_ARTICLES.find((a) => a.id === journalMatch[1]);
+    if (raw) {
+      const article = getJournalArticleForLocale(raw, locale);
       return {
         title: `${article.title} | ${SITE_NAME}`,
         description: clampDescription(article.excerpt),
-        canonical: `${SITE_URL}${paths.journalArticle(article.id)}`,
+        canonical: localizedCanonical(paths.journalArticle(article.id), locale),
         ogType: 'article',
       };
     }
   }
 
-  return HOME_SEO;
+  return {
+    title: translate(locale, 'seo.homeTitle'),
+    description: clampDescription(translate(locale, 'seo.homeDescription')),
+    canonical: localizedCanonical(paths.home, locale),
+    ogType: 'website',
+  };
+}
+
+export function buildAlternateUrls(pathname: string): {hreflang: string; href: string}[] {
+  const normalized = pathname.replace(/\/$/, '') || '/';
+  const enHref = `${SITE_URL}${normalized === '/' ? '/' : normalized}`;
+  const hiHref =
+    normalized === '/'
+      ? `${SITE_URL}/?${URL_LANG_PARAM}=hi`
+      : `${enHref}?${URL_LANG_PARAM}=hi`;
+  return [
+    {hreflang: 'en-IN', href: enHref},
+    {hreflang: 'hi-IN', href: hiHref},
+    {hreflang: 'x-default', href: enHref},
+  ];
 }

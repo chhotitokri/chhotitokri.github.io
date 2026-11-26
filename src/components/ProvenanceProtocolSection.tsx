@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { MapPin, ShieldCheck, Sun, Compass } from 'lucide-react';
 
-interface ProvenanceProtocolSectionProps {
-  lang: 'en' | 'fr';
-}
+import {useI18n} from '../i18n/I18nProvider';
 
-export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps> = ({ lang }) => {
+export const ProvenanceProtocolSection: React.FC = () => {
+  const {t} = useI18n();
   const [activeRegion, setActiveRegion] = useState(0);
 
   const terroirs = [
@@ -54,18 +53,16 @@ export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps>
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="w-6 h-[1px] bg-[#B88A3B]"></span>
             <span className="text-[#B88A3B] text-[12px] uppercase tracking-[0.24em] font-semibold">
-              {lang === 'fr' ? 'Protocole de Provenance' : 'Provenance Protocol'}
+              {t('provenance.tag')}
             </span>
           </div>
 
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#00351E] tracking-tight mb-4">
-            {lang === 'fr' ? 'Sourcing Conscient. Sélection Rigoureuse.' : 'Thoughtfully Sourced. Carefully Selected.'}
+            {t('provenance.title')} {t('provenance.titleAccent')}
           </h2>
 
           <p className="text-[#4A554E] text-[15px] sm:text-[17px] leading-relaxed">
-            {lang === 'fr'
-              ? 'Nous garantissons une traçabilité totale grâce à l’identification géographique certifiée, des partenariats directs avec des cultivateurs dévoués et des analyses de pureté pour chaque micro-lot.'
-              : 'We prioritize transparency through verified geographical origin, direct relationships with multi-generational cultivators, and rigorous physical batch inspection—honoring true agricultural lineage.'}
+            {t('provenance.body')}
           </p>
         </div>
 
@@ -76,16 +73,12 @@ export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps>
             <div>
               <span className="font-serif text-4xl text-[#B88A3B] font-light block mb-4">01</span>
               <h3 className="font-serif text-2xl text-[#174D32] mb-3">
-                {lang === 'fr' ? 'Traçabilité Régionale' : 'Origin Traceability'}
+                {t('provenance.card1Title')}
               </h3>
-              <p className="text-[#4A554E] text-[15px] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Chaque récolte est directement rattachée à un micro-terroir spécifique, répertoriant les qualités pédologiques, l’altitude et le terroir du village.'
-                  : 'Every harvest lot is tagged directly to specific micro-regions, recording indigenous soil characteristics, elevation, and village provenance.'}
-              </p>
+              <p className="text-[#4A554E] text-[15px] leading-relaxed">{t('provenance.card1Body')}</p>
             </div>
             <div className="mt-6 pt-4 border-t border-[#EADFC9]/70 text-[11px] text-[#727E77] uppercase tracking-wider font-medium flex items-center justify-between">
-              <span>{lang === 'fr' ? 'Lots Certifiés' : 'Verified Micro-Region Batches'}</span>
+              <span>{t('provenance.card1Foot')}</span>
               <ShieldCheck className="w-4 h-4 text-[#B88A3B]" />
             </div>
           </div>
@@ -95,16 +88,12 @@ export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps>
             <div>
               <span className="font-serif text-4xl text-[#B88A3B] font-light block mb-4">02</span>
               <h3 className="font-serif text-2xl text-[#174D32] mb-3">
-                {lang === 'fr' ? 'Récolte Saisonnière' : 'Seasonal Harvesting'}
+                {t('provenance.card2Title')}
               </h3>
-              <p className="text-[#4A554E] text-[15px] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Cueillies ou fauchées strictement lors de la fenêtre de maturation naturelle, sans maturation forcée, pour préserver la plénitude gustative.'
-                  : 'Gathered strictly during natural maturity windows, avoiding force-ripening or premature harvesting to ensure authentic flavor density.'}
-              </p>
+              <p className="text-[#4A554E] text-[15px] leading-relaxed">{t('provenance.card2Body')}</p>
             </div>
             <div className="mt-6 pt-4 border-t border-[#EADFC9]/70 text-[11px] text-[#727E77] uppercase tracking-wider font-medium flex items-center justify-between">
-              <span>{lang === 'fr' ? 'Rythme des Moussons' : 'Aligned with Monsoon Cycles'}</span>
+              <span>{t('provenance.card2Foot')}</span>
               <Sun className="w-4 h-4 text-[#B88A3B]" />
             </div>
           </div>
@@ -114,16 +103,12 @@ export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps>
             <div>
               <span className="font-serif text-4xl text-[#B88A3B] font-light block mb-4">03</span>
               <h3 className="font-serif text-2xl text-[#174D32] mb-3">
-                {lang === 'fr' ? 'Préservation Douce' : 'Gentle Preservation'}
+                {t('provenance.card3Title')}
               </h3>
-              <p className="text-[#4A554E] text-[15px] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Maintien des phytonutriments et terpènes naturels par séchage solaire doux, pressage à froid au bois et scellage hermétique en micro-lots.'
-                  : 'Preserving natural phytonutrients through low-temperature solar drying, mechanical cold-pressing, and hermetic micro-lot sealing.'}
-              </p>
+              <p className="text-[#4A554E] text-[15px] leading-relaxed">{t('provenance.card3Body')}</p>
             </div>
             <div className="mt-6 pt-4 border-t border-[#EADFC9]/70 text-[11px] text-[#727E77] uppercase tracking-wider font-medium flex items-center justify-between">
-              <span>{lang === 'fr' ? 'Zéro Intervention Chimique' : 'Zero Chemical Intervention'}</span>
+              <span>{t('provenance.card3Foot')}</span>
               <Compass className="w-4 h-4 text-[#B88A3B]" />
             </div>
           </div>
@@ -139,7 +124,7 @@ export const ProvenanceProtocolSection: React.FC<ProvenanceProtocolSectionProps>
                   Interactive Terroir Atlas
                 </span>
                 <h3 className="font-serif text-xl sm:text-2xl text-[#174D32]">
-                  {lang === 'fr' ? 'Registre des Terroirs de l’Inde' : 'Subcontinent Terroir Registry'}
+                  {t('provenance.exploreMap')}
                 </h3>
               </div>
             </div>

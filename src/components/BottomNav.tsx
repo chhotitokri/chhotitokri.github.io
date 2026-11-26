@@ -1,18 +1,19 @@
 import React from 'react';
+import { useI18n } from '../i18n/I18nProvider';
 
 interface BottomNavProps {
   currentView: string;
   onNavigate: (view: string) => void;
   onOpenEnquiry: () => void;
-  lang: 'en' | 'fr';
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   currentView,
   onNavigate,
   onOpenEnquiry,
-  lang
 }) => {
+  const { t } = useI18n();
+
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-xl border-t border-[#EADFC9] shadow-[0_-2px_12px_rgba(20,30,24,0.06)] pb-safe">
       <div className="flex justify-around items-center h-16 px-2">
@@ -26,7 +27,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">spa</span>
-          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">Terroir</span>
+          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">
+            {t('bottomNav.terroir')}
+          </span>
         </button>
 
         <button
@@ -39,7 +42,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">auto_awesome_motion</span>
-          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">Catalogue</span>
+          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">
+            {t('bottomNav.catalogue')}
+          </span>
         </button>
 
         <button
@@ -52,7 +57,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">verified</span>
-          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">Provenance</span>
+          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">
+            {t('bottomNav.provenance')}
+          </span>
         </button>
 
         <button
@@ -67,7 +74,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">menu_book</span>
-          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">Journal</span>
+          <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">
+            {t('bottomNav.journal')}
+          </span>
         </button>
 
         <button
@@ -76,7 +85,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         >
           <span className="material-symbols-outlined text-[22px]">mail</span>
           <span className="text-[10px] tracking-wider mt-0.5 uppercase font-medium">
-            {lang === 'fr' ? 'Contact' : 'Enquire'}
+            {t('bottomNav.enquire')}
           </span>
         </button>
       </div>

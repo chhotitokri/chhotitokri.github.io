@@ -3,13 +3,16 @@ import { X, CheckCircle, Mail, Building, Globe, Send, Download } from 'lucide-re
 import { PROVISIONS } from '../data/provisions';
 import { trackEvent } from '../analytics/gtag';
 
+import {useI18n} from '../i18n/I18nProvider';
+import {getProvisionForLocale} from '../i18n/resolveProvision';
+
 interface EnquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'en' | 'fr';
 }
 
-export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, lang }) => {
+export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose }) => {
+  const {locale, t} = useI18n();
   const [partnerType, setPartnerType] = useState('wholesale');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([
     'kala-namak-rice',
@@ -53,12 +56,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, lan
               Global Trade & Distribution Desk
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#F8F5EC]">
-              {lang === 'fr' ? 'Initier un Partenariat' : 'Initiate a Trade Enquiry'}
+              {t('enquiry.title')}
             </h2>
             <p className="text-xs sm:text-sm text-[#E6EFEA] mt-1 max-w-lg">
-              {lang === 'fr'
-                ? 'Renseignez vos besoins pour recevoir les dossiers techniques, spécifications d’exportation et échantillons.'
-                : 'Connect with our trade desk for wholesale dossiers, customized packaging specifications, and physical sample boxes.'}
+              {t('enquiry.subtitle')}
             </p>
           </div>
           <button

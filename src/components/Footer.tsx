@@ -2,14 +2,16 @@ import React from 'react';
 import {trackEvent} from '../analytics/gtag';
 import {CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY} from '../lib/contact';
 import {PROVISIONS} from '../data/provisions';
+import {useI18n} from '../i18n/I18nProvider';
+import {getProvisionForLocale} from '../i18n/resolveProvision';
 
 interface FooterProps {
   onNavigate: (view: string, productId?: string) => void;
   onOpenEnquiry: () => void;
-  lang: 'en' | 'fr';
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry }) => {
+  const {locale, t} = useI18n();
   return (
     <footer className="w-full bg-[#EADFC9]/30 border-t border-[#EADFC9] pt-16 pb-24 lg:pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
@@ -27,19 +29,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
             </div>
 
             <p className="text-[#B88A3B] text-[12px] uppercase tracking-[0.24em] font-semibold mb-3">
-              Good Food • Brighter Days
+              {t('common.brandMotto')}
             </p>
 
             <p className="text-[#4A554E] text-[14px] sm:text-[15px] leading-relaxed max-w-sm mb-6">
-              {lang === 'fr'
-                ? 'Monographie d’archive célébrant les terroirs d’origine unique, les lignées ancestrales et les micro-récoltes du sous-continent indien.'
-                : 'An archival monograph celebrating single-origin terroirs, ancestral provenance, and mindful micro-lot harvests of the Indian subcontinent.'}
+              {t('footer.manifesto')}
             </p>
 
             <div className="flex items-center gap-3 text-[#4A554E]">
-              <span className="text-[11px] uppercase tracking-wider text-[#727E77] font-medium">Presence:</span>
+              <span className="text-[11px] uppercase tracking-wider text-[#727E77] font-medium">
+                {t('common.presence')}
+              </span>
               <span className="text-[11px] font-semibold text-[#174D32] uppercase tracking-widest">
-                New Delhi • London • Paris
+                {t('common.cities')}
               </span>
             </div>
           </div>
@@ -47,26 +49,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
           {/* Navigation Columns: Provisions */}
           <div className="lg:col-span-2">
             <h4 className="text-[#174D32] text-[12px] uppercase tracking-[0.18em] font-bold mb-4">
-              Provisions
+              {t('footer.provisions')}
             </h4>
             <ul className="space-y-2.5 text-[14px] text-[#4A554E]">
-              {PROVISIONS.map((item) => (
+              {PROVISIONS.map((raw) => {
+                const item = getProvisionForLocale(raw, locale);
+                return (
                 <li key={item.id}>
                   <button
                     onClick={() => onNavigate('product-detail', item.id)}
                     className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                   >
-                    {lang === 'fr' && item.frenchName ? item.frenchName : item.name}
+                    {item.name}
                   </button>
                 </li>
-              ))}
+              );})}
             </ul>
           </div>
 
           {/* Navigation Columns: Curatorial */}
           <div className="lg:col-span-2">
             <h4 className="text-[#174D32] text-[12px] uppercase tracking-[0.18em] font-bold mb-4">
-              Curatorial
+              {t('footer.curatorial')}
             </h4>
             <ul className="space-y-2.5 text-[14px] text-[#4A554E]">
               <li>
@@ -74,7 +78,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
                   onClick={() => onNavigate('story')}
                   className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                 >
-                  {lang === 'fr' ? 'Notre Histoire' : 'Our Story'}
+                  {t('footer.ourStory')}
                 </button>
               </li>
               <li>
@@ -82,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
                   onClick={() => onNavigate('provenance')}
                   className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                 >
-                  {lang === 'fr' ? 'Sourcing & Terroir' : 'Provenance & Terroir'}
+                  {t('footer.provenance')}
                 </button>
               </li>
               <li>
@@ -90,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
                   onClick={() => onNavigate('provenance')}
                   className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                 >
-                  {lang === 'fr' ? 'Charte Qualité' : 'Quality Protocol'}
+                  {t('footer.quality')}
                 </button>
               </li>
               <li>
@@ -98,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
                   onClick={() => onNavigate('journal')}
                   className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                 >
-                  {lang === 'fr' ? 'Le Journal' : 'The Tokri Journal'}
+                  {t('footer.theJournal')}
                 </button>
               </li>
               <li>
@@ -106,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
                   onClick={onOpenEnquiry}
                   className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
                 >
-                  {lang === 'fr' ? 'Bureau Export' : 'Global Trade Desk'}
+                  {t('footer.tradeDesk')}
                 </button>
               </li>
             </ul>
@@ -145,7 +149,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
         {/* Bottom Tier: Legal & Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] sm:text-[12px] text-[#727E77] uppercase tracking-wider gap-4 font-medium">
           <div>
-            © 2025 Chhoti Tokri. All Rights Reserved. Single-Origin Subcontinent Provisions.
+            {t('footer.rights')}
           </div>
           <div className="flex items-center space-x-5">
             <button

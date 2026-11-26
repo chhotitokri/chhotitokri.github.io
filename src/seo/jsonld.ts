@@ -1,5 +1,8 @@
 import {JOURNAL_ARTICLES} from '../data/journal';
 import {PROVISIONS} from '../data/provisions';
+import type {AppLocale} from '../i18n/languages';
+import {getJournalArticleForLocale} from '../i18n/resolveJournal';
+import {getProvisionForLocale} from '../i18n/resolveProvision';
 import {assetUrl} from '../lib/assets';
 import {ORGANIZATION, SITE_NAME, SITE_URL} from './site';
 import {paths} from './routes';
@@ -12,7 +15,11 @@ function absoluteAsset(pathOrUrl: string): string {
   return `${SITE_URL}${resolved.startsWith('/') ? resolved : `/${resolved}`}`;
 }
 
-export function getJsonLdForPath(pathname: string, seo: PageSeo): Record<string, unknown>[] {
+export function getJsonLdForPath(
+  pathname: string,
+  seo: PageSeo,
+  locale: AppLocale = 'en',
+): Record<string, unknown>[] {
   const graphs: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -33,8 +40,9 @@ export function getJsonLdForPath(pathname: string, seo: PageSeo): Record<string,
 
   const productMatch = pathname.match(/^\/products\/([^/]+)$/);
   if (productMatch) {
-    const product = PROVISIONS.find((p) => p.id === productMatch[1]);
-    if (product) {
+    const raw = PROVISIONS.find((p) => p.id === productMatch[1]);
+    if (raw) {
+      const product = getProvisionForLocale(raw, locale);
       graphs.push({
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -65,8 +73,9 @@ export function getJsonLdForPath(pathname: string, seo: PageSeo): Record<string,
 
   const journalMatch = pathname.match(/^\/journal\/([^/]+)$/);
   if (journalMatch) {
-    const article = JOURNAL_ARTICLES.find((a) => a.id === journalMatch[1]);
-    if (article) {
+    const raw = JOURNAL_ARTICLES.find((a) => a.id === journalMatch[1]);
+    if (raw) {
+      const article = getJournalArticleForLocale(raw, locale);
       graphs.push({
         '@context': 'https://schema.org',
         '@type': 'Article',

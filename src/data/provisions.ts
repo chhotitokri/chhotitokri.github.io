@@ -21,7 +21,10 @@ const CATEGORY_FILTER_ORDER: ProvisionCategory[] = [
   'atta',
 ];
 
-export function buildCatalogueCategories(lang: 'en' | 'fr') {
+export function buildCatalogueCategories(
+  categoryLabel: (category: ProvisionCategory) => string,
+  allLabel: string,
+) {
   const counts = PROVISIONS.reduce(
     (acc, p) => {
       acc[p.category] = (acc[p.category] || 0) + 1;
@@ -33,12 +36,12 @@ export function buildCatalogueCategories(lang: 'en' | 'fr') {
   return [
     {
       id: 'all' as const,
-      label: lang === 'fr' ? 'Tous les Produits' : 'All Products',
+      label: allLabel,
       count: PROVISIONS.length,
     },
     ...CATEGORY_FILTER_ORDER.filter((id) => (counts[id] || 0) > 0).map((id) => ({
       id,
-      label: PROVISION_CATEGORY_LABELS[id][lang === 'fr' ? 'fr' : 'en'],
+      label: categoryLabel(id),
       count: counts[id] || 0,
     })),
   ];

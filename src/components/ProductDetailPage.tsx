@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, ShieldCheck, Compass, Check, ChevronRight } from 'lucide-react';
-import { PROVISIONS, Provision } from '../data/provisions';
+import { PROVISIONS } from '../data/provisions';
+import { useI18n } from '../i18n/I18nProvider';
+import { getProvisionForLocale } from '../i18n/resolveProvision';
 import { assetUrl } from '../lib/assets';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from '../lib/contact';
 import { trackEvent } from '../analytics/gtag';
@@ -10,7 +12,6 @@ interface ProductDetailPageProps {
   onBack: () => void;
   onSelectProduct: (id: string) => void;
   onOpenEnquiry: () => void;
-  lang: 'en' | 'fr';
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
@@ -18,39 +19,35 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onBack,
   onSelectProduct,
   onOpenEnquiry,
-  lang,
 }) => {
-  const product = PROVISIONS.find((p) => p.id === productId) || PROVISIONS[0];
+  const { locale, t } = useI18n();
+  const product = getProvisionForLocale(
+    PROVISIONS.find((p) => p.id === productId) || PROVISIONS[0],
+    locale,
+  );
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   // Companion products (excluding the current one)
-  const companionProducts = PROVISIONS.filter((p) => p.id !== product.id).slice(0, 4);
+  const companionProducts = PROVISIONS.filter((p) => p.id !== product.id)
+    .slice(0, 4)
+    .map((p) => getProvisionForLocale(p, locale));
 
-  const fr = lang === 'fr';
-  const displayName = fr && product.frenchName ? product.frenchName : product.name;
-  const displayFullStory =
-    fr && product.frenchFullStory ? product.frenchFullStory : product.fullStory;
-  const displayTerroir =
-    fr && product.frenchTerroirRegion ? product.frenchTerroirRegion : product.terroirRegion;
+  const displayName = product.name;
+  const displayFullStory = product.fullStory;
+  const displayTerroir = product.terroirRegion;
   const spec = product.specs;
-  const specValue = (en: string, french?: string) => (fr && french ? french : en);
+  const specValue = (en: string, localized?: string) => localized ?? en;
   const foot = product.specFootnotes;
   const defaultFeatureBadges = [
-    {label: 'Single-Origin', frenchLabel: 'Origine Unique', dotColor: '#B88A3B'},
-    {label: 'Heirloom Variety', frenchLabel: 'Variété Ancestrale', dotColor: '#174D32'},
-    {label: 'Zero Additives', frenchLabel: 'Sans Additifs', dotColor: '#727E77'},
+    {label: t('productDetail.badgeSingleOrigin'), dotColor: '#B88A3B'},
+    {label: t('productDetail.badgeHeirloom'), dotColor: '#174D32'},
+    {label: t('productDetail.badgeZeroAdditives'), dotColor: '#727E77'},
   ];
   const featureBadges = product.featureBadges ?? defaultFeatureBadges;
   const galleryNote =
-    fr && product.frenchGalleryDisclaimer
-      ? product.frenchGalleryDisclaimer
-      : product.galleryDisclaimer ??
-        'All photography depicted represents verified agricultural micro-lot harvests and documentary botanical records from northern India\'s alluvial terroirs.';
+    product.galleryDisclaimer ?? t('productDetail.defaultGalleryNote');
   const curatorialOverview =
-    fr && product.frenchCuratorialOverview
-      ? product.frenchCuratorialOverview
-      : product.curatorialOverview ??
-        'An authentic heritage provision cherished for its distinctive aroma and uncompromising quality. For retail packs, food service supply, or trade dossiers, connect with our desk below.';
+    product.curatorialOverview ?? t('productDetail.defaultOverview');
   const productStory = product.productStory;
 
   const currentGalleryItem = product.gallery[activeImageIndex] || product.gallery[0] || {
@@ -71,14 +68,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               className="hover:text-[#174D32] transition-colors cursor-pointer flex items-center gap-1 font-medium"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{lang === 'fr' ? 'Accueil' : 'Home'}</span>
+              <span>{t('common.home')}</span>
             </button>
             <span className="text-[#B88A3B] opacity-60">/</span>
             <button
               onClick={onBack}
               className="hover:text-[#174D32] transition-colors cursor-pointer"
             >
-              {lang === 'fr' ? 'Nos Produits' : 'Our Products'}
+              {t('common.ourProducts')}
             </button>
             <span className="text-[#B88A3B] opacity-60">/</span>
             <span className="text-[#174D32] font-semibold">{displayName}</span>
@@ -183,7 +180,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     className="w-1.5 h-1.5 rounded-full"
                     style={{backgroundColor: badge.dotColor}}
                   />
-                  {fr && badge.frenchLabel ? badge.frenchLabel : badge.label}
+                  {badge.label}
                 </span>
               ))}
             </div>
@@ -207,13 +204,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 onClick={onOpenEnquiry}
                 className="inline-flex items-center justify-center px-6 py-3.5 bg-[#174D32] hover:bg-[#00351E] text-[#F8F5EC] text-xs uppercase tracking-widest font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
               >
-                {lang === 'fr' ? 'Demande Commerciale' : 'Business Enquiries'}
+                {t('common.businessEnquiries')}
               </button>
               <a
                 href="#product-story"
                 className="inline-flex items-center justify-center gap-2 text-[#174D32] hover:text-[#B88A3B] text-xs uppercase tracking-widest font-semibold transition-colors py-2"
               >
-                <span>{lang === 'fr' ? 'Lire la Monographie' : 'Explore Its Story'}</span>
+                <span>{t('productDetail.exploreStory')}</span>
                 <ArrowRight className="w-4 h-4 text-[#B88A3B]" />
               </a>
             </div>
@@ -239,31 +236,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               ORIGIN & HERITAGE
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-[#00351E] tracking-tight">
-              {productStory
-                ? fr && productStory.frenchTitle
-                  ? productStory.frenchTitle
-                  : productStory.title
-                : 'A Harvest with a Distinctive Heritage'}
+              {productStory ? productStory.title : t('productDetail.defaultStoryTitle')}
             </h2>
             <div className="space-y-4 text-base text-[#4A554E] leading-relaxed">
               {productStory ? (
-                (fr && productStory.frenchParagraphs
-                  ? productStory.frenchParagraphs
-                  : productStory.paragraphs
-                ).map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+                productStory.paragraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
               ) : (
                 <>
-                  <p>
-                    Grown in traditional agricultural belts and nurtured through natural weather cycles,{' '}
-                    {displayName} reflects centuries of indigenous agricultural mastery. Each lot is
-                    gathered in close coordination with multigenerational farming families who preserve
-                    native seed biodiversity.
-                  </p>
-                  <p>
-                    Unlike mass commodity agriculture, no chemical ripening agents or artificial polishing
-                    are employed. The natural textures, volatile essential compounds, and rich aromas are
-                    shielded through patient low-temperature handling and careful hermetic packaging.
-                  </p>
+                  <p>{t('productDetail.defaultStoryP1', {name: displayName})}</p>
+                  <p>{t('productDetail.defaultStoryP2')}</p>
                 </>
               )}
             </div>
@@ -272,19 +253,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div className="flex items-center gap-2 text-[#B88A3B]">
                 <Compass className="w-4 h-4" />
                 <span className="text-xs uppercase tracking-widest font-semibold">
-                  {productStory
-                    ? lang === 'fr'
-                      ? 'Note de Provenance'
-                      : 'Regional Provenance Note'
-                    : 'Regional Provenance Note'}
+                  {t('productDetail.provenanceTitle')}
                 </span>
               </div>
               <p className="text-xs text-[#4A554E] leading-relaxed">
-                {productStory
-                  ? fr && productStory.frenchProvenanceNote
-                    ? productStory.frenchProvenanceNote
-                    : productStory.provenanceNote
-                  : `Sourced from ${displayTerroir}. We coordinate with regional partners to certify genuine origin, purity, and sustainable farmgate practices.`}
+                {productStory?.provenanceNote ??
+                  t('productDetail.provenanceNote', {region: displayTerroir})}
               </p>
             </div>
           </div>
@@ -345,55 +319,40 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     Product Name
                   </span>
                   <p className="font-serif text-xl text-[#00351E] font-bold">
-                    {specValue(spec.productName, spec.frenchProductName)}
+                    {spec.productName}
                   </p>
                   <span className="text-xs text-[#727E77]">
-                    {fr && foot?.frenchProductSubtitle
-                      ? foot.frenchProductSubtitle
-                      : foot?.productSubtitle ?? 'Traditional Single-Origin Provision'}
+                    {foot?.productSubtitle ?? t('productDetail.defaultProductSubtitle')}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1 pb-4 border-b border-[#EADFC9]/70">
                   <span className="text-[11px] uppercase tracking-widest text-[#B88A3B] font-semibold">
-                    {fr && foot?.frenchOriginLabel
-                      ? foot.frenchOriginLabel
-                      : foot?.originLabel ?? 'Origin & Terroir'}
+                    {foot?.originLabel ?? t('productDetail.originTerroir')}
                   </span>
-                  <p className="text-sm font-semibold text-[#1B241E]">
-                    {specValue(spec.origin, spec.frenchOrigin)}
-                  </p>
+                  <p className="text-sm font-semibold text-[#1B241E]">{spec.origin}</p>
                   <span className="text-xs text-[#727E77] italic">
-                    {fr && foot?.frenchOriginFootnote
-                      ? foot.frenchOriginFootnote
-                      : foot?.originFootnote ??
-                        'Harvest lot traceable down to primary cultivator clusters.'}
+                    {foot?.originFootnote ?? t('productDetail.defaultOriginFootnote')}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1 pb-4 border-b border-[#EADFC9]/70">
                   <span className="text-[11px] uppercase tracking-widest text-[#B88A3B] font-semibold">
-                    {fr && foot?.frenchVarietyLabel
-                      ? foot.frenchVarietyLabel
-                      : foot?.varietyLabel ?? 'Botanical Variety'}
+                    {foot?.varietyLabel ?? t('productDetail.botanicalVariety')}
                   </span>
-                  <p className="text-sm font-semibold text-[#1B241E]">
-                    {specValue(spec.variety, spec.frenchVariety)}
-                  </p>
+                  <p className="text-sm font-semibold text-[#1B241E]">{spec.variety}</p>
                   <span className="text-xs text-[#727E77]">
-                    {fr && foot?.frenchVarietyFootnote
-                      ? foot.frenchVarietyFootnote
-                      : foot?.varietyFootnote ?? 'Pure heirloom lineage selections.'}
+                    {foot?.varietyFootnote ?? t('productDetail.defaultVarietyFootnote')}
                   </span>
                 </div>
 
                 {spec.millingMethod && (
                   <div className="flex flex-col gap-1">
                     <span className="text-[11px] uppercase tracking-widest text-[#B88A3B] font-semibold">
-                      {lang === 'fr' ? 'Méthode de Mouture' : 'Milling Method'}
+                      {t('productDetail.millingMethod')}
                     </span>
                     <p className="text-sm font-semibold text-[#1B241E]">
-                      {specValue(spec.millingMethod, spec.frenchMillingMethod)}
+                      {spec.millingMethod}
                     </p>
                   </div>
                 )}
@@ -406,23 +365,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     Planned Pack Formats
                   </span>
                   <p className="text-sm font-semibold text-[#1B241E]">
-                    {specValue(spec.packFormats, spec.frenchPackFormats)}
+                    {spec.packFormats}
                   </p>
                   <span className="text-xs text-[#727E77]">
-                    {fr && foot?.frenchPackFootnote
-                      ? foot.frenchPackFootnote
-                      : foot?.packFootnote ??
-                        'Retail cartons, chef formats & export bulk sacks.'}
+                    {foot?.packFootnote ?? t('productDetail.defaultPackFootnote')}
                   </span>
                 </div>
 
                 {spec.shelfLife && (
                   <div className="flex flex-col gap-1 pb-4 border-b border-[#EADFC9]/70">
                     <span className="text-[11px] uppercase tracking-widest text-[#B88A3B] font-semibold">
-                      {lang === 'fr' ? 'Durée de Conservation' : 'Shelf Life'}
+                      {t('productDetail.shelfLife')}
                     </span>
                     <p className="text-sm font-semibold text-[#1B241E]">
-                      {specValue(spec.shelfLife, spec.frenchShelfLife)}
+                      {spec.shelfLife}
                     </p>
                   </div>
                 )}
@@ -432,13 +388,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     Storage Instructions
                   </span>
                   <p className="text-sm font-semibold text-[#1B241E]">
-                    {specValue(spec.storage, spec.frenchStorage)}
+                    {spec.storage}
                   </p>
                   <span className="text-xs text-[#727E77]">
-                    {fr && foot?.frenchStorageFootnote
-                      ? foot.frenchStorageFootnote
-                      : foot?.storageFootnote ??
-                        'Maintain in cool, dry conditions away from pests.'}
+                    {foot?.storageFootnote ?? t('productDetail.defaultStorageFootnote')}
                   </span>
                 </div>
 
@@ -447,13 +400,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     Ingredients & Purity
                   </span>
                   <p className="text-sm font-semibold text-[#1B241E]">
-                    {specValue(spec.ingredients, spec.frenchIngredients)}
+                    {spec.ingredients}
                   </p>
                   <span className="text-xs text-[#727E77] italic">
-                    {fr && foot?.frenchIngredientsFootnote
-                      ? foot.frenchIngredientsFootnote
-                      : foot?.ingredientsFootnote ??
-                        '100% pure ingredient with zero synthetic fillers or additives.'}
+                    {foot?.ingredientsFootnote ?? t('productDetail.defaultIngredientsFootnote')}
                   </span>
                 </div>
 
@@ -463,7 +413,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       FSSAI
                     </span>
                     <p className="text-sm font-semibold text-[#1B241E]">
-                      {specValue(spec.fssai, spec.frenchFssai)}
+                      {spec.fssai}
                     </p>
                   </div>
                 )}
@@ -484,24 +434,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="flex flex-col gap-2 mb-8">
           <span className="text-xs uppercase tracking-widest text-[#B88A3B] font-semibold">
             {product.hideTerroirDocumentary
-              ? lang === 'fr'
-                ? 'QUALITÉ & APPROVISIONNEMENT'
-                : 'QUALITY & SOURCING'
-              : 'TERROIR & CULTIVATION'}
+              ? t('productDetail.qualitySourcing')
+              : t('productDetail.terroirCultivation')}
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl text-[#00351E] tracking-tight">
             {product.hideTerroirDocumentary
-              ? lang === 'fr'
-                ? 'Approche Qualité'
-                : 'Quality Approach'
-              : 'From Farm to Table'}
+              ? t('productDetail.qualityApproach')
+              : t('productDetail.fromFarm')}
           </h2>
           <p className="text-base text-[#4A554E] max-w-3xl leading-relaxed">
             {product.hideTerroirDocumentary
-              ? lang === 'fr'
-                ? 'Nous documentons l’approvisionnement, la mouture et le conditionnement avec nos partenaires. Seules les informations vérifiées sont publiées dans cette monographie.'
-                : 'We document sourcing, milling, and packaging with partners. Only verified information is published in this monograph.'
-              : 'Carefully cultivated in northern India\'s alluvial river plains and sun-drenched hill slopes, our harvests benefit from natural seasonal rains, nutrient-rich soils, and gentle handling.'}
+              ? t('productDetail.qualityIntro')
+              : t('productDetail.farmIntro')}
           </p>
         </div>
 
@@ -582,12 +526,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     className="p-5 bg-[#FFFFFF] rounded-xl border border-[#EADFC9] shadow-xs"
                   >
                     <h4 className="font-serif text-lg text-[#00351E] font-bold mb-1">
-                      {fr && pairing.frenchTitle ? pairing.frenchTitle : pairing.title}
+                      {pairing.title}
                     </h4>
                     <p className="text-xs sm:text-sm text-[#4A554E] leading-relaxed">
-                      {fr && pairing.frenchDescription
-                        ? pairing.frenchDescription
-                        : pairing.description}
+                      {pairing.description}
                     </p>
                   </div>
                 ))}
