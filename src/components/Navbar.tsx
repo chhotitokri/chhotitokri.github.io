@@ -72,32 +72,34 @@ export const Navbar: React.FC<NavbarProps> = ({currentView, onNavigate, onOpenEn
           </nav>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <div
-              className="flex items-center bg-[#F4EFE6] border border-[#E8E1D3] px-2 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#4A554E]"
-              role="group"
-              aria-label={t('nav.languageLabel')}
-            >
-              <Globe className="w-3.5 h-3.5 text-[#B88A3B] mx-1 hidden sm:block" aria-hidden />
-              {ENABLED_LANGUAGES.map((lang, index) => {
-                const isActive = locale === lang.code;
-                return (
-                  <React.Fragment key={lang.code}>
-                    {index > 0 && <span className="mx-0.5 text-[#E8E1D3]" aria-hidden>|</span>}
-                    <button
-                      type="button"
-                      onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
-                      aria-current={isActive ? 'true' : undefined}
-                      aria-label={lang.englishLabel}
-                      className={`cursor-pointer px-1.5 py-0.5 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#174D32]/40 ${
-                        isActive ? 'text-[#174D32] font-bold' : 'hover:text-[#174D32]'
-                      }`}
-                    >
-                      {lang.nativeLabel}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
+            {ENABLED_LANGUAGES.length > 1 && (
+              <div
+                className="flex items-center bg-[#F4EFE6] border border-[#E8E1D3] px-2 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#4A554E]"
+                role="group"
+                aria-label={t('nav.languageLabel')}
+              >
+                <Globe className="w-3.5 h-3.5 text-[#B88A3B] mx-1 hidden sm:block" aria-hidden />
+                {ENABLED_LANGUAGES.map((lang, index) => {
+                  const isActive = locale === lang.code;
+                  return (
+                    <React.Fragment key={lang.code}>
+                      {index > 0 && <span className="mx-0.5 text-[#E8E1D3]" aria-hidden>|</span>}
+                      <button
+                        type="button"
+                        onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
+                        aria-current={isActive ? 'true' : undefined}
+                        aria-label={lang.englishLabel}
+                        className={`cursor-pointer px-1.5 py-0.5 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#174D32]/40 ${
+                          isActive ? 'text-[#174D32] font-bold' : 'hover:text-[#174D32]'
+                        }`}
+                      >
+                        {lang.nativeLabel}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            )}
 
             <button
               onClick={onOpenEnquiry}
@@ -178,26 +180,28 @@ export const Navbar: React.FC<NavbarProps> = ({currentView, onNavigate, onOpenEn
           </div>
 
           <div className="flex flex-col gap-3 pt-6 border-t border-[#EADFC9]">
-            <div
-              className="flex items-center justify-center gap-2 text-[#4A554E] text-xs"
-              role="group"
-              aria-label={t('nav.selectLanguage')}
-            >
-              {ENABLED_LANGUAGES.map((lang) => (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
-                  className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${
-                    locale === lang.code
-                      ? 'border-[#174D32] text-[#174D32] bg-[#174D32]/5'
-                      : 'border-[#EADFC9] hover:border-[#174D32]'
-                  }`}
-                >
-                  {lang.nativeLabel}
-                </button>
-              ))}
-            </div>
+            {ENABLED_LANGUAGES.length > 1 && (
+              <div
+                className="flex items-center justify-center gap-2 text-[#4A554E] text-xs"
+                role="group"
+                aria-label={t('nav.selectLanguage')}
+              >
+                {ENABLED_LANGUAGES.map((lang) => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => setLocale(lang.code as AppLocale, {fromUser: true})}
+                    className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${
+                      locale === lang.code
+                        ? 'border-[#174D32] text-[#174D32] bg-[#174D32]/5'
+                        : 'border-[#EADFC9] hover:border-[#174D32]'
+                    }`}
+                  >
+                    {lang.nativeLabel}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-center justify-between text-[#4A554E] text-xs">
               <span className="tracking-wider uppercase text-[10px]">{t('nav.curatorialEdition')}</span>
               <span className="text-[#B88A3B] font-semibold">2025 / 2026</span>

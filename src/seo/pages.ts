@@ -1,7 +1,12 @@
 import {JOURNAL_ARTICLES} from '../data/journal';
 import {PROVISIONS} from '../data/provisions';
 import type {AppLocale} from '../i18n/languages';
-import {DEFAULT_LOCALE, URL_LANG_PARAM} from '../i18n/languages';
+import {
+  DEFAULT_LOCALE,
+  ENABLED_LANGUAGES,
+  LOCALE_HREFLANG,
+  URL_LANG_PARAM,
+} from '../i18n/languages';
 import {getJournalArticleForLocale} from '../i18n/resolveJournal';
 import {getProvisionForLocale} from '../i18n/resolveProvision';
 import {translate} from '../i18n/translate';
@@ -94,13 +99,14 @@ export function getPageSeo(pathname: string, locale: AppLocale = DEFAULT_LOCALE)
 export function buildAlternateUrls(pathname: string): {hreflang: string; href: string}[] {
   const normalized = pathname.replace(/\/$/, '') || '/';
   const enHref = `${SITE_URL}${normalized === '/' ? '/' : normalized}`;
-  const hiHref =
-    normalized === '/'
-      ? `${SITE_URL}/?${URL_LANG_PARAM}=hi`
-      : `${enHref}?${URL_LANG_PARAM}=hi`;
-  return [
-    {hreflang: 'en-IN', href: enHref},
-    {hreflang: 'hi-IN', href: hiHref},
-    {hreflang: 'x-default', href: enHref},
-  ];
+  const alternates = ENABLED_LANGUAGES.map((lang) => {
+    const href =
+      lang.code === DEFAULT_LOCALE
+        ? enHref
+        : normalized === '/'
+          ? `${SITE_URL}/?${URL_LANG_PARAM}=${lang.code}`
+          : `${enHref}?${URL_LANG_PARAM}=${lang.code}`;
+    return {hreflang: LOCALE_HREFLANG[lang.code], href};
+  });
+  return [...alternates, {hreflang: 'x-default', href: enHref}];
 }

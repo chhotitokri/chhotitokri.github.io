@@ -11,7 +11,8 @@ import {
   DEFAULT_LOCALE,
   STORAGE_KEY,
   URL_LANG_PARAM,
-  isAppLocale,
+  isLocaleEnabled,
+  resolveActiveLocale,
   type AppLocale,
 } from './languages';
 import {translate} from './translate';
@@ -27,7 +28,7 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 function readStoredLocale(): AppLocale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (isAppLocale(stored)) return stored;
+    return resolveActiveLocale(stored);
   } catch {
     /* private mode */
   }
@@ -39,24 +40,33 @@ export const I18nProvider: React.FC<{children: React.ReactNode}> = ({children}) 
   const location = useLocation();
   const urlLocale = searchParams.get(URL_LANG_PARAM);
 
-  const [locale, setLocaleState] = useState<AppLocale>(() => {
-    if (isAppLocale(urlLocale)) return urlLocale;
-    return readStoredLocale();
-  });
+  const [locale, setLocaleState] = useState<AppLocale>(() =>
+    urlLocale ? resolveActiveLocale(urlLocale) : readStoredLocale(),
+  );
 
   useEffect(() => {
-    if (isAppLocale(urlLocale) && urlLocale !== locale) {
-      setLocaleState(urlLocale);
+    const resolved = resolveActiveLocale(urlLocale);
+    if (resolved !== locale) {
+      setLocaleState(resolved);
+    }
+    if (urlLocale && urlLocale !== resolved) {
+      const params = new URLSearchParams(searchParams);
+      params.delete(URL_LANG_PARAM);
+      const search = params.toString();
+      setSearchParams(search ? `?${search}` : '', {replace: true});
+    }
+    if (!isLocaleEnabled(resolved)) {
       try {
-        localStorage.setItem(STORAGE_KEY, urlLocale);
+        localStorage.setItem(STORAGE_KEY, DEFAULT_LOCALE);
       } catch {
         /* ignore */
       }
     }
-  }, [urlLocale, locale]);
+  }, [urlLocale, locale, searchParams, setSearchParams]);
 
   const setLocale = useCallback(
     (next: AppLocale, options?: {fromUser?: boolean}) => {
+      if (!isLocaleEnabled(next)) return;
       setLocaleState(next);
       try {
         localStorage.setItem(STORAGE_KEY, next);

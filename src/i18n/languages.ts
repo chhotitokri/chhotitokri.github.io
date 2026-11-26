@@ -34,7 +34,7 @@ export const LANGUAGE_CATALOG: readonly LanguageDefinition[] = [
     code: 'hi',
     nativeLabel: 'हिन्दी',
     englishLabel: 'Hindi',
-    enabled: true,
+    enabled: false,
   },
 ] as const;
 
@@ -52,4 +52,15 @@ export const URL_LANG_PARAM = 'lang';
 
 export function isAppLocale(value: string | null | undefined): value is AppLocale {
   return value === 'en' || value === 'hi';
+}
+
+export function isLocaleEnabled(locale: AppLocale): boolean {
+  return LANGUAGE_CATALOG.some((l) => l.code === locale && l.enabled);
+}
+
+/** Respects enabled flags — disabled locales fall back to default (English). */
+export function resolveActiveLocale(value: string | null | undefined): AppLocale {
+  if (value === 'en' && isLocaleEnabled('en')) return 'en';
+  if (value === 'hi' && isLocaleEnabled('hi')) return 'hi';
+  return DEFAULT_LOCALE;
 }
