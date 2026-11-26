@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, Package, Store } from 'lucide-react';
-import { PROVISIONS, Provision } from '../data/provisions';
+import { PROVISIONS, Provision, buildCatalogueCategories } from '../data/provisions';
 import { assetUrl } from '../lib/assets';
 
 interface CataloguePageProps {
@@ -18,14 +18,7 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
 }) => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const categories = [
-    { id: 'all', label: lang === 'fr' ? 'Tous les Produits' : 'All Products', count: 5 },
-    { id: 'rice', label: lang === 'fr' ? 'Riz' : 'Rice', count: 1 },
-    { id: 'oils', label: lang === 'fr' ? 'Huiles' : 'Oils', count: 1 },
-    { id: 'honey', label: lang === 'fr' ? 'Miel' : 'Honey', count: 1 },
-    { id: 'spices', label: lang === 'fr' ? 'Épices' : 'Spices', count: 1 },
-    { id: 'fruits', label: lang === 'fr' ? 'Fruits Séchés' : 'Dehydrated Fruits', count: 1 },
-  ];
+  const categories = buildCatalogueCategories(lang);
 
   const filteredProvisions = activeCategory === 'all'
     ? PROVISIONS
@@ -159,7 +152,9 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                 <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                   <div className="flex flex-col gap-1.5">
                     <span className="text-[11px] tracking-widest uppercase text-[#B88A3B] font-semibold">
-                      {item.terroirRegion}
+                      {lang === 'fr' && item.frenchTerroirRegion
+                        ? item.frenchTerroirRegion
+                        : item.terroirRegion}
                     </span>
                     <h2 className="font-serif text-2xl text-[#00351E] tracking-tight group-hover:text-[#B88A3B] transition-colors font-bold">
                       {lang === 'fr' && item.frenchName ? item.frenchName : item.name}
@@ -214,7 +209,7 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#174D32] shrink-0" />
-                    <span>Direct farmgate coordination across 5 terroirs</span>
+                    <span>Direct farmgate coordination across {PROVISIONS.length} terroirs</span>
                   </div>
                 </div>
               </div>

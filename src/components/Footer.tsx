@@ -1,6 +1,7 @@
 import React from 'react';
 import {trackEvent} from '../analytics/gtag';
 import {CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY} from '../lib/contact';
+import {PROVISIONS} from '../data/provisions';
 
 interface FooterProps {
   onNavigate: (view: string, productId?: string) => void;
@@ -49,46 +50,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, lang 
               Provisions
             </h4>
             <ul className="space-y-2.5 text-[14px] text-[#4A554E]">
-              <li>
-                <button
-                  onClick={() => onNavigate('product-detail', 'kala-namak-rice')}
-                  className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
-                >
-                  Kala Namak Rice
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('product-detail', 'mustard-oil')}
-                  className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
-                >
-                  Mustard Oil
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('product-detail', 'forest-honey')}
-                  className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
-                >
-                  Raw Forest Honey
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('product-detail', 'turmeric')}
-                  className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
-                >
-                  Sun-Dried Turmeric
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('product-detail', 'dehydrated-fruits')}
-                  className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
-                >
-                  Dehydrated Fruits
-                </button>
-              </li>
+              {PROVISIONS.map((item) => (
+                <li key={item.id}>
+                  <button
+                    onClick={() => onNavigate('product-detail', item.id)}
+                    className="hover:text-[#174D32] transition-colors cursor-pointer text-left"
+                  >
+                    {lang === 'fr' && item.frenchName ? item.frenchName : item.name}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 

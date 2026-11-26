@@ -6,6 +6,7 @@ const PRODUCT_IDS = [
   'forest-honey',
   'turmeric',
   'dehydrated-fruits',
+  'whole-wheat-atta',
 ];
 
 const JOURNAL_IDS = ['scent-of-siddhartha', 'mustard-crucible', 'wild-flora-golden-dew'];

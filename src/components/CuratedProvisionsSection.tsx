@@ -30,8 +30,8 @@ export const CuratedProvisionsSection: React.FC<CuratedProvisionsSectionProps> =
           </h2>
           <p className="text-[#4A554E] text-[15px] sm:text-[16px] mt-2 max-w-xl">
             {lang === 'fr'
-              ? 'Cinq piliers de terroirs uniques préparés pour l’art culinaire, les tables d’exception et les partenariats d’exportation.'
-              : 'Five single-origin staples thoughtfully prepared for authentic home cooking, regional culinary discovery, and domestic wholesale partnerships.'}
+              ? `Une sélection de ${PROVISIONS.length} denrées soigneusement préparées pour la cuisine authentique, la découverte régionale et les partenariats de gros.`
+              : `${PROVISIONS.length} curated staples thoughtfully prepared for authentic home cooking, regional culinary discovery, and domestic wholesale partnerships.`}
           </p>
         </div>
 
@@ -67,7 +67,10 @@ export const CuratedProvisionsSection: React.FC<CuratedProvisionsSectionProps> =
 
             <div className="p-6 sm:p-7 flex flex-col flex-1">
               <span className="text-[#B88A3B] text-[11px] sm:text-[12px] uppercase tracking-[0.16em] font-semibold mb-1">
-                Terroir: {item.terroirRegion}
+                Terroir:{' '}
+                {lang === 'fr' && item.frenchTerroirRegion
+                  ? item.frenchTerroirRegion
+                  : item.terroirRegion}
               </span>
               <h3 className="font-serif text-2xl text-[#174D32] mb-2 group-hover:text-[#B88A3B] transition-colors">
                 {lang === 'fr' && item.frenchName ? item.frenchName : item.name}
@@ -95,9 +98,9 @@ export const CuratedProvisionsSection: React.FC<CuratedProvisionsSectionProps> =
         ))}
       </div>
 
-      {/* Row 2: 2 Product Cards (Sun-Dried Turmeric & Sun-Ripened Dehydrated Fruits) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-        {PROVISIONS.slice(3, 5).map((item) => (
+      {/* Row 2: remaining product cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {PROVISIONS.slice(3, 6).map((item) => (
           <article
             key={item.id}
             className="bg-[#FFFFFF] rounded-xl border border-[#EADFC9] overflow-hidden shadow-xs flex flex-col group hover:shadow-md transition-all duration-300"
@@ -122,7 +125,10 @@ export const CuratedProvisionsSection: React.FC<CuratedProvisionsSectionProps> =
 
             <div className="p-6 sm:p-7 flex flex-col flex-1">
               <span className="text-[#B88A3B] text-[11px] sm:text-[12px] uppercase tracking-[0.16em] font-semibold mb-1">
-                Terroir: {item.terroirRegion}
+                Terroir:{' '}
+                {lang === 'fr' && item.frenchTerroirRegion
+                  ? item.frenchTerroirRegion
+                  : item.terroirRegion}
               </span>
               <h3 className="font-serif text-2xl text-[#174D32] mb-2 group-hover:text-[#B88A3B] transition-colors">
                 {lang === 'fr' && item.frenchName ? item.frenchName : item.name}

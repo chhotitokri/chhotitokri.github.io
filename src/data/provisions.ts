@@ -1,9 +1,96 @@
+export type ProvisionCategory = 'rice' | 'oils' | 'honey' | 'spices' | 'fruits' | 'atta';
+
+export const PROVISION_CATEGORY_LABELS: Record<
+  ProvisionCategory,
+  {en: string; fr: string}
+> = {
+  rice: {en: 'Rice', fr: 'Riz'},
+  oils: {en: 'Oils', fr: 'Huiles'},
+  honey: {en: 'Honey', fr: 'Miel'},
+  spices: {en: 'Spices', fr: 'Épices'},
+  fruits: {en: 'Dehydrated Fruits', fr: 'Fruits Séchés'},
+  atta: {en: 'Atta & Whole Wheat Flour', fr: 'Atta & Farine de Blé Complet'},
+};
+
+const CATEGORY_FILTER_ORDER: ProvisionCategory[] = [
+  'rice',
+  'oils',
+  'honey',
+  'spices',
+  'fruits',
+  'atta',
+];
+
+export function buildCatalogueCategories(lang: 'en' | 'fr') {
+  const counts = PROVISIONS.reduce(
+    (acc, p) => {
+      acc[p.category] = (acc[p.category] || 0) + 1;
+      return acc;
+    },
+    {} as Record<ProvisionCategory, number>,
+  );
+
+  return [
+    {
+      id: 'all' as const,
+      label: lang === 'fr' ? 'Tous les Produits' : 'All Products',
+      count: PROVISIONS.length,
+    },
+    ...CATEGORY_FILTER_ORDER.filter((id) => (counts[id] || 0) > 0).map((id) => ({
+      id,
+      label: PROVISION_CATEGORY_LABELS[id][lang === 'fr' ? 'fr' : 'en'],
+      count: counts[id] || 0,
+    })),
+  ];
+}
+
+export interface ProvisionFeatureBadge {
+  label: string;
+  frenchLabel?: string;
+  dotColor: string;
+}
+
 export interface Provision {
   id: string;
   name: string;
   frenchName?: string;
-  category: 'rice' | 'oils' | 'honey' | 'spices' | 'fruits';
+  category: ProvisionCategory;
   monographNumber: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  frenchTerroirRegion?: string;
+  featureBadges?: ProvisionFeatureBadge[];
+  productStory?: {
+    title: string;
+    frenchTitle?: string;
+    paragraphs: string[];
+    frenchParagraphs?: string[];
+    provenanceNote?: string;
+    frenchProvenanceNote?: string;
+  };
+  curatorialOverview?: string;
+  frenchCuratorialOverview?: string;
+  specFootnotes?: {
+    productSubtitle?: string;
+    frenchProductSubtitle?: string;
+    originFootnote?: string;
+    frenchOriginFootnote?: string;
+    varietyLabel?: string;
+    frenchVarietyLabel?: string;
+    varietyFootnote?: string;
+    frenchVarietyFootnote?: string;
+    packFootnote?: string;
+    frenchPackFootnote?: string;
+    storageFootnote?: string;
+    frenchStorageFootnote?: string;
+    ingredientsFootnote?: string;
+    frenchIngredientsFootnote?: string;
+    originLabel?: string;
+    frenchOriginLabel?: string;
+  };
+  hideTerroirDocumentary?: boolean;
+  galleryDisclaimer?: string;
+  frenchGalleryDisclaimer?: string;
   terroirBadge: string;
   terroirRegion: string;
   shortDescription: string;
@@ -25,6 +112,18 @@ export interface Provision {
     packFormats: string;
     storage: string;
     ingredients: string;
+    millingMethod?: string;
+    shelfLife?: string;
+    fssai?: string;
+    frenchProductName?: string;
+    frenchOrigin?: string;
+    frenchVariety?: string;
+    frenchPackFormats?: string;
+    frenchStorage?: string;
+    frenchIngredients?: string;
+    frenchMillingMethod?: string;
+    frenchShelfLife?: string;
+    frenchFssai?: string;
   };
   cultivationPoints: {
     title: string;
@@ -34,6 +133,8 @@ export interface Provision {
   culinaryPairings: {
     title: string;
     description: string;
+    frenchTitle?: string;
+    frenchDescription?: string;
   }[];
 }
 
@@ -371,5 +472,153 @@ export const PROVISIONS: Provision[] = [
         description: 'Clean pocket snack for active travel, tea rituals, or morning granola bowls.'
       }
     ]
-  }
+  },
+  {
+    id: 'whole-wheat-atta',
+    name: 'Whole Wheat Atta',
+    frenchName: 'Atta de Blé Complet',
+    category: 'atta',
+    monographNumber: 'Monograph #06',
+    seoTitle: 'Whole Wheat Atta | Chhoti Tokri',
+    seoDescription:
+      'Discover Chhoti Tokri Whole Wheat Atta, a quality-focused Indian kitchen staple. Explore product details, sourcing and packaging information.',
+    terroirBadge: 'Traditionally Milled • Pantry Essential',
+    terroirRegion: 'Atta & Whole Wheat Flour',
+    frenchTerroirRegion: 'Atta & Farine de Blé Complet',
+    shortDescription:
+      'Carefully selected whole wheat, processed into everyday flour with attention to grain quality, milling consistency and freshness. A staple Indian kitchen essential, made with a focus on dependable sourcing and quality.',
+    frenchShortDescription:
+      'Blé complet sélectionné avec soin, transformé en farine du quotidien en accordant une attention à la qualité des grains, à la régularité de la mouture et à la fraîcheur. Un incontournable de la cuisine indienne, axé sur un approvisionnement fiable et une qualité maîtrisée.',
+    fullStory:
+      'Traditionally Milled Whole Wheat Atta begins with whole wheat chosen for consistent grain character and dependable kitchen performance. Our focus is on thoughtful sourcing, controlled milling, and packaging that helps preserve freshness for everyday rotis, parathas, and household baking. Verified details on wheat variety, sourcing region, milling method, pack sizes, and regulatory labelling will be published here as they are confirmed with suppliers.',
+    frenchFullStory:
+      'L’atta de blé complet est préparé à partir de blé entier sélectionné pour son caractère régulier et ses usages quotidiens. L’accent est mis sur l’approvisionnement, la mouture maîtrisée et un conditionnement adapté à la fraîcheur. Les informations vérifiées sur la variété, la provenance, la mouture, les formats et l’étiquetage réglementaire seront publiées dès confirmation avec nos partenaires.',
+    specificationTag: 'Whole Wheat Flour • Details Pending',
+    featureBadges: [
+      {label: 'Whole Wheat Flour', frenchLabel: 'Farine de Blé Complet', dotColor: '#B88A3B'},
+      {label: 'Quality Focus', frenchLabel: 'Qualité Maîtrisée', dotColor: '#174D32'},
+      {label: 'Details Pending', frenchLabel: 'Détails à Confirmer', dotColor: '#727E77'},
+    ],
+    curatorialOverview:
+      'An everyday Indian pantry staple presented with the same editorial care as our terroir provisions. Pack sizes, trade formats, and verified specification sheets will be shared on enquiry as supplier documentation is finalised.',
+    frenchCuratorialOverview:
+      'Un incontournable du garde-manger indien, présenté avec le même soin éditorial que nos autres denrées. Formats, offres pro et fiches techniques vérifiées seront communiqués sur demande lorsque la documentation fournisseur sera finalisée.',
+    productStory: {
+      title: 'Quality, Milling & Everyday Use',
+      frenchTitle: 'Qualité, Mouture & Usage Quotidien',
+      paragraphs: [
+        'Whole Wheat Atta is the foundation of countless Indian meals — soft rotis, layered parathas, and simple home baking. We approach this staple with the same discipline we apply across the Chhoti Tokri catalogue: clear product information, careful partner selection, and no unverified marketing claims.',
+        'Sourcing, milling parameters, batch checks, and traceability workflows are being documented with suppliers. Until those details are verified, fields marked “To be confirmed” remain editable in our product dossier rather than stated as fact.',
+        'Packaging formats listed below are proposed for planning purposes only and do not represent confirmed commercial availability until approved by the business.',
+      ],
+      frenchParagraphs: [
+        'L’atta de blé complet accompagne rotis, parathas et pâtisseries maison. Nous le traitons avec la même rigueur que le reste du catalogue : informations claires, partenaires choisis avec soin, et aucune allégation non vérifiée.',
+        'L’approvisionnement, les paramètres de mouture, les contrôles de lot et la traçabilité sont en cours de documentation avec les fournisseurs. Les champs « À confirmer » restent modifiables jusqu’à validation.',
+        'Les formats de conditionnement proposés ci-dessous servent à la planification et ne reflètent pas une disponibilité commerciale confirmée tant qu’ils ne sont pas approuvés.',
+      ],
+      provenanceNote:
+        'Wheat sourcing region and milling facility details are pending supplier confirmation. Contact us for the latest dossier status.',
+      frenchProvenanceNote:
+        'La région d’approvisionnement en blé et les détails de mouture sont en attente de confirmation fournisseur. Contactez-nous pour l’état du dossier.',
+    },
+    mainImage: '/assets/products/whole-wheat-atta-hero.svg',
+    gallery: [
+      {
+        title: 'Plate I • Whole Wheat Atta (Placeholder)',
+        label: 'Atta',
+        url: '/assets/products/whole-wheat-atta-hero.svg',
+        caption:
+          'Editorial placeholder — replace with premium photography of whole wheat grains and freshly milled atta (see public/assets/products/README.md).',
+      },
+    ],
+    specs: {
+      productName: 'Whole Wheat Atta',
+      frenchProductName: 'Atta de Blé Complet',
+      origin: 'Wheat sourcing region: To be confirmed',
+      frenchOrigin: 'Région d’approvisionnement en blé : À confirmer',
+      variety: 'Grain variety: To be confirmed',
+      frenchVariety: 'Variété de grain : À confirmer',
+      millingMethod: 'Milling method: To be confirmed',
+      frenchMillingMethod: 'Méthode de mouture : À confirmer',
+      packFormats:
+        'Proposed pack sizes (pending commercial confirmation): 1 kg, 5 kg, 10 kg',
+      frenchPackFormats:
+        'Formats proposés (en attente de confirmation commerciale) : 1 kg, 5 kg, 10 kg',
+      storage: 'Storage instructions: To be confirmed',
+      frenchStorage: 'Instructions de conservation : À confirmer',
+      shelfLife: 'Shelf life: To be confirmed',
+      frenchShelfLife: 'Durée de conservation : À confirmer',
+      ingredients: 'Whole wheat flour (composition details to be confirmed)',
+      frenchIngredients: 'Farine de blé complet (détails de composition à confirmer)',
+      fssai: 'FSSAI details: To be added after verification',
+      frenchFssai: 'Informations FSSAI : À ajouter après vérification',
+    },
+    specFootnotes: {
+      productSubtitle: 'Everyday whole wheat flour — verified specifications pending',
+      frenchProductSubtitle: 'Farine de blé complet du quotidien — spécifications en cours de validation',
+      originLabel: 'Wheat Sourcing',
+      frenchOriginLabel: 'Approvisionnement en Blé',
+      originFootnote: 'Regional sourcing will be published once verified with suppliers.',
+      frenchOriginFootnote: 'La provenance régionale sera publiée après vérification fournisseur.',
+      varietyLabel: 'Grain Variety',
+      frenchVarietyLabel: 'Variété de Grain',
+      varietyFootnote: 'Variety and grading details pending laboratory and supplier records.',
+      frenchVarietyFootnote: 'Variété et classement en attente des dossiers fournisseur.',
+      packFootnote: 'Formats listed are proposed, not confirmed for retail or export.',
+      frenchPackFootnote: 'Formats proposés à titre indicatif, non confirmés pour la vente.',
+      storageFootnote: 'Final pantry guidance will follow packaging and climate testing.',
+      frenchStorageFootnote: 'Consignes finales après validation du conditionnement.',
+      ingredientsFootnote: 'Ingredient statement pending label artwork and regulatory review.',
+      frenchIngredientsFootnote: 'Liste d’ingrédients en attente de l’étiquetage réglementaire.',
+    },
+    hideTerroirDocumentary: true,
+    galleryDisclaimer:
+      'Photography shown is an editorial placeholder until verified product photography is available. No health, organic, or certification claims are implied by this image.',
+    frenchGalleryDisclaimer:
+      'La photographie est un visuel provisoire en attendant les prises de vue produit vérifiées. Aucune allégation santé, bio ou certification n’est suggérée.',
+    cultivationPoints: [
+      {
+        title: 'Dependable Sourcing',
+        description:
+          'Wheat lots are selected with attention to grain quality and supply consistency. Partner documentation and traceability checkpoints are being finalised.',
+        icon: 'agriculture',
+      },
+      {
+        title: 'Milling Consistency',
+        description:
+          'Milling parameters will be confirmed with the processor. Our goal is even granulation suited to everyday Indian breads and home cooking.',
+        icon: 'grain',
+      },
+      {
+        title: 'Freshness & Packaging',
+        description:
+          'Pack formats under review include 1 kg, 5 kg, and 10 kg options. Final materials and shelf-life guidance follow supplier and packaging trials.',
+        icon: 'inventory_2',
+      },
+    ],
+    culinaryPairings: [
+      {
+        title: 'Soft Rotis & Phulkas',
+        frenchTitle: 'Rotis & Phulkas Moelleux',
+        description:
+          'Everyday hearth breads that rely on consistent flour hydration and gentle kneading.',
+        frenchDescription:
+          'Pains du quotidien qui demandent une hydratation régulière de la pâte et un pétrissage doux.',
+      },
+      {
+        title: 'Layered Parathas',
+        frenchTitle: 'Parathas Feuilletés',
+        description: 'Folded, pan-toasted flatbreads for breakfasts and family meals.',
+        frenchDescription: 'Galettes feuilletées, dorées à la poêle, pour petits-déjeuners et repas familiaux.',
+      },
+      {
+        title: 'Home Baking & Batters',
+        frenchTitle: 'Pâtisserie Maison & Pâtes',
+        description:
+          'Simple cakes, griddle batters, and thickening for regional comfort foods.',
+        frenchDescription:
+          'Gâteaux simples, pâtes à crêpes et liaisons pour plats réconfortants régionaux.',
+      },
+    ],
+  },
 ];

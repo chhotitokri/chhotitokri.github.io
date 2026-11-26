@@ -86,8 +86,10 @@ export function getPageSeo(pathname: string): PageSeo {
     const product = PROVISIONS.find((p) => p.id === productMatch[1]);
     if (product) {
       return {
-        title: `${product.name} | ${SITE_NAME}`,
-        description: clampDescription(product.shortDescription),
+        title: product.seoTitle ?? `${product.name} | ${SITE_NAME}`,
+        description: clampDescription(
+          product.seoDescription ?? product.shortDescription,
+        ),
         canonical: `${SITE_URL}${paths.product(product.id)}`,
         ogType: 'product',
       };
