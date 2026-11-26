@@ -521,14 +521,14 @@ export const PROVISIONS: Provision[] = [
       frenchProvenanceNote:
         'La région d’approvisionnement en blé et les détails de mouture sont en attente de confirmation fournisseur. Contactez-nous pour l’état du dossier.',
     },
-    mainImage: '/assets/products/whole-wheat-atta-hero.svg',
+    mainImage: '/assets/products/Rustic-Wheat-Flour-Milling-Still-Life.png',
     gallery: [
       {
-        title: 'Plate I • Whole Wheat Atta (Placeholder)',
+        title: 'Plate I • Whole Wheat Atta Still Life',
         label: 'Atta',
-        url: '/assets/products/whole-wheat-atta-hero.svg',
+        url: '/assets/products/Rustic-Wheat-Flour-Milling-Still-Life.png',
         caption:
-          'Editorial placeholder — replace with premium photography of whole wheat grains and freshly milled atta (see public/assets/products/README.md).',
+          'Whole wheat grains and freshly milled atta in warm natural light. Any traditional equipment shown is for editorial context only; confirmed milling method will be published when verified with suppliers.',
       },
     ],
     specs: {
